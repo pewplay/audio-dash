@@ -1,116 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171136">
   <title>Audio Dash</title>
-  <meta name="description" content="Ride the waveform of a song: hold to rise, release to fall and dodge the beat.">
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="stage" role="application" aria-label="Audio Dash">
-  <canvas id="game" aria-hidden="true"></canvas>
-
-  <div id="ui">
-    <!-- Loading -->
-    <section class="scene" id="loadingScene" hidden>
-      <p class="big">LOADING<span id="loadingDots"></span></p>
-      <p class="note" id="loadingNote"></p>
+  <main id="app">
+    <section id="play" class="hidden" aria-label="Audio Dash game">
+      <header id="head">
+        <div class="stat"><span class="stat-label">Time</span><span id="time" class="stat-value">0:00</span></div>
+        <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0:00</span></div>
+        <div class="stat track-stat"><span class="stat-label">Track</span><span id="track-name" class="stat-value small">—</span></div>
+        <div class="topbar">
+          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+          </button>
+          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+      <div id="stage">
+        <canvas id="board" role="img" aria-label="A small ship flying through a tunnel made of waveform bars. Hold to rise, release to fall, and stay in the gap."></canvas>
+        <p id="hint">Hold anywhere to rise · release to fall</p>
+      </div>
+      <button id="btn-hold" type="button" aria-label="Hold to rise">HOLD TO RISE</button>
+      <p id="live" class="sr-only" aria-live="polite"></p>
     </section>
 
-    <!-- Main menu -->
-    <section class="scene" id="menuScene" hidden>
-      <div class="menu-layout">
-        <div class="logo-wrap">
-          <canvas id="logo" role="img" aria-label="Audio Dash - Play the Wave"></canvas>
-        </div>
-        <div class="menu-side">
-          <div class="buttons">
-            <button type="button" class="neon" id="startBtn">START</button>
-            <button type="button" class="neon" id="uploadBtn">UPLOAD SONG</button>
-            <button type="button" class="neon" id="defaultSongBtn" hidden>DEFAULT SONG</button>
-            <button type="button" class="neon" id="optionsBtn">OPTIONS</button>
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><path d="M8 8v10M15 5v16M22 9v9M29 4v13M36 8v10M43 6v12" stroke="#2ea8a0" stroke-width="3.4" stroke-linecap="round"/><path d="M8 44V34M15 47V31M22 43v-9M29 48V35M36 44V34M43 46V34" stroke="#6a4af0" stroke-width="3.4" stroke-linecap="round"/><path d="M14 26h12l-3-4 9 4-9 4 3-4z" fill="#ff6b5e"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Audio Dash</h1>
+            <p class="pp-start-lead">Ride the waveform: hold to rise, release to fall, and thread the gap until the song ends.</p>
           </div>
-          <p class="note" id="songInfo"></p>
-          <p class="note error" id="menuMsg" role="alert"></p>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d1642"/><g stroke="#2ea8a0" stroke-width="5" stroke-linecap="round"><path d="M12 6v22M28 4v30M44 8v18M60 5v26M76 10v14M92 6v24M108 9v17M124 5v28M140 8v20M154 6v24"/></g><g stroke="#6a4af0" stroke-width="5" stroke-linecap="round"><path d="M12 84V62M28 86V56M44 82V64M60 85V59M76 80V66M92 84V60M108 81V63M124 85V57M140 82V62M154 84V60"/></g><path d="M18 50 Q60 34 96 44 T150 40" fill="none" stroke="#f2c14e" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M52 44l18 6-18 6 4-6z" fill="#ff6b5e"/></svg>
+            <h2 class="pp-mode-title">PewPlay tracks</h2>
+            <p class="pp-mode-text" id="track-desc">Three original songs composed in code. Loud beats squeeze the tunnel.</p>
+            <div class="pp-seg" role="group" aria-label="Choose a track">
+              <button type="button" data-track="0">First Light</button>
+              <button type="button" data-track="1">Metro Rain</button>
+              <button type="button" data-track="2">Solar Sprint</button>
+            </div>
+            <div class="pp-seg" role="group" aria-label="Tunnel width">
+              <button type="button" data-gap="wide">Wide</button>
+              <button type="button" data-gap="normal">Normal</button>
+              <button type="button" data-gap="narrow">Narrow</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Play the track</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d1642"/><circle cx="80" cy="45" r="30" fill="none" stroke="#4a3f8f" stroke-width="3"/><circle cx="80" cy="45" r="7" fill="#2ea8a0"/><path d="M80 45 L104 30 A30 30 0 0 1 110 45" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M28 66v-14M40 72V50M120 72V50M132 66V52" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Your song</h2>
+            <p class="pp-mode-text">Pick an audio file from your device and fly through its waveform. It never leaves your device.</p>
+            <button id="btn-upload" class="pp-btn primary" type="button">Choose a song…</button>
+            <input id="file" type="file" accept="audio/*" class="hidden" aria-label="Choose an audio file">
+            <p class="pp-mode-text" id="upload-note">MP3, WAV, OGG or M4A. Best time is saved per song name.</p>
+          </article>
         </div>
+        <p id="record" class="pp-start-foot"></p>
       </div>
     </section>
 
-    <!-- Options -->
-    <section class="scene" id="optionsScene" hidden>
-      <div class="panel">
-        <h2 class="title">OPTIONS</h2>
-        <div class="options" id="optionRows"></div>
-        <div class="buttons">
-          <button type="button" class="neon" id="saveBtn">SAVE</button>
-          <button type="button" class="neon" id="cancelBtn">CANCEL</button>
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><path d="M8 8v10M15 5v16M22 9v9M29 4v13M36 8v10M43 6v12" stroke="#2ea8a0" stroke-width="3.4" stroke-linecap="round"/><path d="M8 44V34M15 47V31M22 43v-9M29 48V35M36 44V34M43 46V34" stroke="#6a4af0" stroke-width="3.4" stroke-linecap="round"/><path d="M14 26h12l-3-4 9 4-9 4 3-4z" fill="#ff6b5e"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Audio Dash</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
         </div>
       </div>
-    </section>
-
-    <!-- Game over -->
-    <section class="scene" id="gameOverScene" hidden>
-      <div class="panel">
-        <h2 class="title red">GAME OVER</h2>
-        <p class="result" id="gameOverResult" role="alert"></p>
-        <div class="buttons">
-          <button type="button" class="neon" id="restartBtn">RESTART</button>
-          <button type="button" class="neon" id="menuBtn">MAIN MENU</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Win -->
-    <section class="scene" id="winScene" hidden>
-      <div class="panel">
-        <h2 class="title">SONG COMPLETED!</h2>
-        <p class="result" id="winResult" role="alert"></p>
-        <div class="buttons">
-          <button type="button" class="neon" id="winRestartBtn">PLAY AGAIN</button>
-          <button type="button" class="neon" id="winMenuBtn">MAIN MENU</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Pause -->
-    <section class="scene" id="pauseScene" hidden>
-      <div class="panel">
-        <h2 class="title">PAUSED</h2>
-        <div class="buttons">
-          <button type="button" class="neon" id="resumeBtn">RESUME</button>
-          <button type="button" class="neon" id="pauseMenuBtn">MAIN MENU</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div id="hudButtons">
-    <button type="button" class="icon-btn" id="pauseBtn" aria-label="Pause" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
-    </button>
-    <button type="button" class="icon-btn" id="muteBtn" aria-label="Mute music" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="on"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="stroke" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="off"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="stroke" d="M16 9l6 6M22 9l-6 6"/></svg>
-    </button>
-  </div>
-
-  <input type="file" accept="audio/*" tabindex="-1" hidden id="uploadFile">
-</div>
-
-<script src="js/kontra.js"></script>
-<script src="js/wavesurfer.js"></script>
-<script src="js/theme-peaks.js"></script>
-<script src="js/globals.js"></script>
-<script src="js/view.js"></script>
-<script src="js/drawing.js"></script>
-<script src="js/random.js"></script>
-<script src="js/time.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/ship.js"></script>
-<script src="js/scenes.js"></script>
-<script src="js/input.js"></script>
-<script src="js/loop.js"></script>
-<script src="js/main.js"></script>
+    </div>
+  </main>
+  <script src="game.js"></script>
 </body>
 </html>
