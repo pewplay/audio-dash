@@ -3,50 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#171136">
+  <meta name="theme-color" content="#f6e3c2">
   <title>Audio Dash</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
-    <section id="play" class="hidden" aria-label="Audio Dash game">
-      <header id="head">
-        <div class="stat"><span class="stat-label">Time</span><span id="time" class="stat-value">0:00</span></div>
-        <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0:00</span></div>
-        <div class="stat track-stat"><span class="stat-label">Track</span><span id="track-name" class="stat-value small">—</span></div>
-        <div class="topbar">
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </header>
-      <div id="progress" aria-hidden="true"><div id="progress-fill"></div></div>
-      <div id="stage">
-        <canvas id="board" role="img" aria-label="A small ship flying through a tunnel made of waveform bars. Hold to rise, release to fall, and stay in the gap."></canvas>
-        <p id="hint">Hold anywhere to rise · release to fall</p>
+    <canvas id="board" role="img" aria-label="A small coral ship flying through a tunnel made of waveform bars. Hold anywhere to rise, release to fall, and stay in the gap."></canvas>
+
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">First Light</div>
+      <div class="mode-sub" id="hud-mode-sub">Normal tunnel</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-main">
+        <div class="sb-label">Time</div>
+        <div class="sb-score" id="time">0:00</div>
       </div>
-      <button id="btn-hold" type="button" aria-label="Hold to rise">HOLD TO RISE</button>
-      <p id="live" class="sr-only" aria-live="polite"></p>
-    </section>
+      <div class="sb-side">
+        <div class="sb-label">Best</div>
+        <div class="sb-best" id="best">0:00</div>
+      </div>
+      <div id="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+    </div>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <p id="hint" class="hidden">Hold anywhere to rise · release to fall</p>
+    <p id="live" class="sr-only" aria-live="polite"></p>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><path d="M8 8v10M15 5v16M22 9v9M29 4v13M36 8v10M43 6v12" stroke="#2ea8a0" stroke-width="3.4" stroke-linecap="round"/><path d="M8 44V34M15 47V31M22 43v-9M29 48V35M36 44V34M43 46V34" stroke="#6a4af0" stroke-width="3.4" stroke-linecap="round"/><path d="M14 26h12l-3-4 9 4-9 4 3-4z" fill="#ff6b5e"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#fdf0d7"/><circle cx="40" cy="12" r="7" fill="#f2c14e"/><path d="M8 6v12M15 4v17M22 7v10M29 4v14M36 7v9M44 5v11" stroke="#17857c" stroke-width="3.6" stroke-linecap="round"/><path d="M8 46V35M15 48V32M22 45v-9M29 48V34M36 45V35M44 46V34" stroke="#e86a4e" stroke-width="3.6" stroke-linecap="round"/><path d="M13 26h13l-3.5-4.5L32 26l-9.5 4.5L26 26z" fill="#e0483a"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Audio Dash</h1>
-            <p class="pp-start-lead">Ride the waveform: hold to rise, release to fall, and thread the gap until the song ends.</p>
+            <p class="pp-start-lead">Ride the waveform of a song: hold anywhere to rise, let go to fall, and thread the gap between the bars until the track ends. The red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d1642"/><g stroke="#2ea8a0" stroke-width="5" stroke-linecap="round"><path d="M12 6v22M28 4v30M44 8v18M60 5v26M76 10v14M92 6v24M108 9v17M124 5v28M140 8v20M154 6v24"/></g><g stroke="#6a4af0" stroke-width="5" stroke-linecap="round"><path d="M12 84V62M28 86V56M44 82V64M60 85V59M76 80V66M92 84V60M108 81V63M124 85V57M140 82V62M154 84V60"/></g><path d="M18 50 Q60 34 96 44 T150 40" fill="none" stroke="#f2c14e" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M52 44l18 6-18 6 4-6z" fill="#ff6b5e"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fdf0d7"/><circle cx="132" cy="20" r="13" fill="#f2c14e"/><g stroke="#17857c" stroke-width="5.5" stroke-linecap="round"><path d="M12 4v24M28 2v32M44 6v19M60 3v27M76 8v15M92 4v25M108 7v18M124 3v29M140 6v20M154 4v24"/></g><g stroke="#e86a4e" stroke-width="5.5" stroke-linecap="round"><path d="M12 86V63M28 88V57M44 84V65M60 87V60M76 82V67M92 86V61M108 83V64M124 87V58M140 84V63M154 86V61"/></g><path d="M16 52 Q58 36 96 45 T150 40" fill="none" stroke="#c98a12" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M50 44l19 6.5L50 57l4.5-6.5z" fill="#e0483a"/><circle cx="59" cy="50.5" r="2.6" fill="#fff"/></svg>
             <h2 class="pp-mode-title">PewPlay tracks</h2>
             <p class="pp-mode-text" id="track-desc">Three original songs composed in code. Loud beats squeeze the tunnel.</p>
             <div class="pp-seg" role="group" aria-label="Choose a track">
@@ -62,9 +72,9 @@
             <button id="btn-play" class="pp-btn primary" type="button">Play the track</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d1642"/><circle cx="80" cy="45" r="30" fill="none" stroke="#4a3f8f" stroke-width="3"/><circle cx="80" cy="45" r="7" fill="#2ea8a0"/><path d="M80 45 L104 30 A30 30 0 0 1 110 45" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M28 66v-14M40 72V50M120 72V50M132 66V52" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fdf0d7"/><circle cx="80" cy="45" r="31" fill="#173f3a"/><circle cx="80" cy="45" r="24" fill="none" stroke="#2a6b62" stroke-width="2.5"/><circle cx="80" cy="45" r="17" fill="none" stroke="#2a6b62" stroke-width="2.5"/><circle cx="80" cy="45" r="10" fill="#f2c14e"/><circle cx="80" cy="45" r="3" fill="#fdf0d7"/><path d="M80 45 L103 28 A28 28 0 0 1 108 45" fill="none" stroke="#e86a4e" stroke-width="4" stroke-linecap="round"/><path d="M26 68V52M38 74V48M122 74V48M134 68V50" stroke="#17857c" stroke-width="5.5" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Your song</h2>
-            <p class="pp-mode-text">Pick an audio file from your device and fly through its waveform. It never leaves your device.</p>
+            <p class="pp-mode-text">Pick an audio file from your device and fly through its waveform instead. It is analysed on your device and never leaves it.</p>
             <button id="btn-upload" class="pp-btn primary" type="button">Choose a song…</button>
             <input id="file" type="file" accept="audio/*" class="hidden" aria-label="Choose an audio file">
             <p class="pp-mode-text" id="upload-note">MP3, WAV, OGG or M4A. Best time is saved per song name.</p>
@@ -77,7 +87,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><path d="M8 8v10M15 5v16M22 9v9M29 4v13M36 8v10M43 6v12" stroke="#2ea8a0" stroke-width="3.4" stroke-linecap="round"/><path d="M8 44V34M15 47V31M22 43v-9M29 48V35M36 44V34M43 46V34" stroke="#6a4af0" stroke-width="3.4" stroke-linecap="round"/><path d="M14 26h12l-3-4 9 4-9 4 3-4z" fill="#ff6b5e"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#fdf0d7"/><circle cx="40" cy="12" r="7" fill="#f2c14e"/><path d="M8 6v12M15 4v17M22 7v10M29 4v14M36 7v9M44 5v11" stroke="#17857c" stroke-width="3.6" stroke-linecap="round"/><path d="M8 46V35M15 48V32M22 45v-9M29 48V34M36 45V35M44 46V34" stroke="#e86a4e" stroke-width="3.6" stroke-linecap="round"/><path d="M13 26h13l-3.5-4.5L32 26l-9.5 4.5L26 26z" fill="#e0483a"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h1 id="ov-name" class="pp-title">Audio Dash</h1>
         </div>
@@ -90,6 +100,5 @@
     </div>
   </main>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>

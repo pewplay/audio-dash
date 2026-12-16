@@ -1,7 +1,9 @@
 /* Audio Dash — PewPlay original.
    Fly through a tunnel shaped by music: three songs composed and played
    from code with WebAudio, or your own audio file analysed on your device.
-   Hold to rise, release to fall. No assets, no network. */
+   Hold anywhere to rise, release to fall. Zero-bar HUD: track top-left,
+   big time top-centre, red fullscreen + pause/sound top-right.
+   No assets, no network. */
 (function () {
   'use strict';
   var GAME_ID = 'audio-dash';
@@ -254,10 +256,13 @@
   });
 
   function show(el, on) { el.classList.toggle('hidden', !on); }
+  function showHud(on) {
+    show($('hud-mode'), on); show($('scoreboard'), on); show($('hint'), on);
+  }
   function openMenu() {
     stopRunAudio();
-    state = 'menu'; holds = {}; updateHoldBtn();
-    show($('overlay'), false); show($('play'), false); show($('start'), true);
+    state = 'menu'; holds = {};
+    show($('overlay'), false); showHud(false); show($('start'), true);
     refreshStart();
   }
   function stopRunAudio() {
@@ -270,7 +275,7 @@
     ensureAudio();
     stopRunAudio();
     run = data;
-    ship = { y: 0.5, vy: 0 }; trail = []; particles = []; holds = {}; updateHoldBtn();
+    ship = { y: 0.5, vy: 0 }; trail = []; particles = []; holds = {};
     elapsed = 0;
     run.startAt = actx.currentTime + 0.35;
     if (run.track) startScheduler(run.track, run.startAt);
@@ -279,10 +284,14 @@
       src.start(run.startAt); run.source = src;
     }
     if (master) { master.gain.cancelScheduledValues(actx.currentTime); master.gain.value = muted ? 0 : 0.9; }
-    $('track-name').textContent = run.name;
+    $('hud-mode-name').textContent = run.name;
+    $('hud-mode-sub').textContent =
+      (run.gap ? run.gap.charAt(0).toUpperCase() + run.gap.slice(1) + ' tunnel' : 'Normal tunnel') +
+      (run.track ? ' · ' + run.track.bpm + ' BPM' : ' · your song');
     $('best').textContent = fmt(getBest(run.key));
     $('time').textContent = '0:00';
-    show($('start'), false); show($('overlay'), false); show($('play'), true);
+    $('progress-fill').style.width = '0%';
+    show($('start'), false); show($('overlay'), false); showHud(true);
     state = 'playing';
     resize();
     $('live').textContent = run.name + ' started. Hold to rise, release to fall.';
@@ -292,7 +301,7 @@
   $('btn-play').addEventListener('click', function () {
     var tr = TRACKS[selTrack];
     var built = trackColumns(tr, selGap);
-    beginRun({ cols: built.cols, dur: built.dur, name: tr.name, key: tr.id, track: tr });
+    beginRun({ cols: built.cols, dur: built.dur, name: tr.name, key: tr.id, track: tr, gap: selGap });
   });
 
   $('btn-upload').addEventListener('click', function () { $('file').click(); });
@@ -310,14 +319,14 @@
       var name = file.name.replace(/\.[^.]+$/, '');
       var built = bufferColumns(buffer, selGap);
       $('upload-note').textContent = 'MP3, WAV, OGG or M4A. Best time is saved per song name.';
-      beginRun({ cols: built.cols, dur: built.dur, name: name, key: 'upload:' + name.toLowerCase(), buffer: buffer });
+      beginRun({ cols: built.cols, dur: built.dur, name: name, key: 'upload:' + name.toLowerCase(), buffer: buffer, gap: selGap });
     }).catch(function () {
       $('upload-note').textContent = 'Sorry, that file could not be read as audio. Try MP3, WAV, OGG or M4A.';
     });
   });
 
   function endRun(finished) {
-    state = 'over'; holds = {}; updateHoldBtn();
+    state = 'over'; holds = {};
     var t = finished ? run.dur : Math.max(0, elapsed);
     var best = getBest(run.key), isBest = t > best;
     if (isBest) { best = t; store.set(bestKey(run.key), Math.round(t * 10) / 10); }
@@ -346,7 +355,7 @@
 
   function pauseGame() {
     if (state !== 'playing') return;
-    state = 'paused'; holds = {}; updateHoldBtn();
+    state = 'paused'; holds = {};
     if (actx) actx.suspend();
     $('ov-title').textContent = 'Paused';
     $('ov-text').textContent = '“' + run.name + '” is paused at ' + fmt(elapsed) + '. Hold to rise, release to fall.';
@@ -367,7 +376,7 @@
     this.blur();
     if (state === 'paused') resumeGame();
     else if (state === 'over' && run) {
-      var again = { cols: run.cols, dur: run.dur, name: run.name, key: run.key, track: run.track, buffer: run.buffer };
+      var again = { cols: run.cols, dur: run.dur, name: run.name, key: run.key, track: run.track, buffer: run.buffer, gap: run.gap };
       beginRun(again);
     }
   });
@@ -383,25 +392,22 @@
     muted = !muted; store.set('muted', muted); refreshSound(); this.blur();
   });
 
-  /* ---------- Input: one button, many ways to press it ---------- */
-  function updateHoldBtn() { $('btn-hold').classList.toggle('held', holding()); }
-  function setHold(id, on) { holds[id] = on; updateHoldBtn(); }
-  function bindHold(el, idPrefix) {
-    el.addEventListener('pointerdown', function (e) {
-      if (state !== 'playing') return;
-      document.body.classList.add('touch');
-      e.preventDefault();
-      try { el.setPointerCapture(e.pointerId); } catch (err) {}
-      setHold(idPrefix + e.pointerId, true);
-    });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
-      el.addEventListener(ev, function (e) { setHold(idPrefix + e.pointerId, false); });
-    });
-  }
-  bindHold(canvas, 'canvas:');
-  bindHold($('btn-hold'), 'btn:');
+  /* ---------- Input: one hold, many ways to press it ---------- */
+  function setHold(id, on) { holds[id] = on; }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse') document.body.classList.add('touch');
+    if (state !== 'playing') return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    setHold('canvas:' + e.pointerId, true);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+    canvas.addEventListener(ev, function (e) { setHold('canvas:' + e.pointerId, false); });
+  });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (e.code === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
       if (state === 'playing') { e.preventDefault(); pauseGame(); }
       else if (state === 'paused') { e.preventDefault(); resumeGame(); }
       return;
@@ -413,7 +419,7 @@
     }
   });
   window.addEventListener('keyup', function (e) { setHold('key:' + e.code, false); });
-  window.addEventListener('blur', function () { holds = {}; updateHoldBtn(); });
+  window.addEventListener('blur', function () { holds = {}; });
   document.addEventListener('visibilitychange', function () { if (document.hidden) pauseGame(); });
 
   /* ---------- Loop & drawing ---------- */
@@ -458,14 +464,21 @@
   }
 
   var PAL = {
-    dark: { bg: '#1d1642', grid: 'rgba(138,120,255,.14)', top: '#2ea8a0', bottom: '#7a5cff', hot: '#ff6b5e', line: '#f2c14e', ship: '#ff6b5e' },
-    light: { bg: '#e9e4fc', grid: 'rgba(90,70,180,.16)', top: '#17857c', bottom: '#6a4af0', hot: '#d94f3d', line: '#b97d10', ship: '#e04a3a' }
+    dark: { bgTop: '#0e2a33', bgBot: '#17453f', grid: 'rgba(253,243,223,.09)', top: '#2ea8a0', bottom: '#e86a4e', hot: '#f2c14e', line: '#f2c14e', ship: '#ff6b5e', sun: 'rgba(242,193,78,.20)', ink: '#fdf3df' },
+    light: { bgTop: '#fdf0d7', bgBot: '#f6cf96', grid: 'rgba(120,85,30,.12)', top: '#17857c', bottom: '#e86a4e', hot: '#d93a22', line: '#c98a12', ship: '#e0483a', sun: 'rgba(242,193,78,.45)', ink: '#22332e' }
   };
   function draw() {
     if (!W || !H) return;
     var p = PAL[theme] || PAL.dark;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+    var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, p.bgTop); bgGrad.addColorStop(1, p.bgBot);
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    // low sun glow behind the tunnel, drifting slowly with the song
+    var sunX = W * 0.82, sunY = H * 0.3, sunR = Math.max(W, H) * 0.34;
+    var sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR);
+    sunGrad.addColorStop(0, p.sun); sunGrad.addColorStop(1, 'rgba(242,193,78,0)');
+    ctx.fillStyle = sunGrad; ctx.fillRect(0, 0, W, H);
     if (!run) return;
     var t = state === 'menu' ? 0 : elapsed;
     var windowSec = W < H ? 5.6 : 7.2;
@@ -486,9 +499,9 @@
       var topY = (col.c - col.h) * H, botY = (col.c + col.h) * H;
       var hot = col.a > 0.82;
       ctx.fillStyle = hot ? p.hot : p.top;
-      roundBar(x, -6, barW, topY + 6);
+      roundBar(x, -6, barW, topY + 6, true);
       ctx.fillStyle = hot ? p.hot : p.bottom;
-      roundBar(x, botY, barW, H - botY + 6);
+      roundBar(x, botY, barW, H - botY + 6, false);
     }
     // centre guide
     ctx.strokeStyle = p.line; ctx.lineWidth = 2.5; ctx.setLineDash([2, 7]); ctx.lineCap = 'round';
@@ -522,28 +535,64 @@
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(tilt);
     ctx.fillStyle = p.ship;
     ctx.beginPath();
-    ctx.moveTo(20, 0); ctx.lineTo(-14, -11); ctx.lineTo(-7, 0); ctx.lineTo(-14, 11); ctx.closePath(); ctx.fill();
+    ctx.moveTo(21, 0); ctx.lineTo(-15, -12); ctx.lineTo(-7, 0); ctx.lineTo(-15, 12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,252,244,.9)'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
     ctx.fillStyle = '#fff';
     ctx.beginPath(); ctx.arc(2, 0, 4.2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     if (elapsed < 3.5 && state === 'playing') {
-      ctx.fillStyle = theme === 'light' ? '#241b4d' : '#fff';
-      ctx.font = '800 ' + Math.max(17, W * 0.026) + 'px system-ui, sans-serif';
+      ctx.fillStyle = p.ink;
+      ctx.font = '800 ' + Math.max(17, Math.min(26, W * 0.026)) + 'px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(elapsed < 3.2 ? 'Get ready…' : holding() ? 'Rising…' : 'Hold to rise · release to fall', W / 2, H * 0.14);
+      ctx.fillText(elapsed < 3.2 ? 'Get ready…' : holding() ? 'Rising…' : 'Hold to rise · release to fall', W / 2, H - 62);
     }
   }
-  function roundBar(x, y, w, h) {
+  function roundBar(x, y, w, h, hang) {
     if (h <= 0) return;
-    var r = Math.min(w / 2, h / 2, 7);
+    var r = Math.min(w / 2, h, 8);
     ctx.beginPath();
-    ctx.moveTo(x, y + h);
-    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
+    if (hang) { // bar hanging from the top: rounded lower end
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    } else { // bar rising from the bottom: rounded upper end
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h);
+    }
+    ctx.closePath(); ctx.fill();
   }
 
-  refreshStart(); refreshSound();
+  /* ---------- Fullscreen: red button inside the game, also in menu ----------
+     Safari on iPhone has no element fullscreen: the button stays hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', function () { syncFs(); resize(); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFs(); resize(); });
+  btnFs.addEventListener('click', function () {
+    this.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
+  refreshStart(); refreshSound(); resize();
   // small read-only handle for automated checks
   window.AudioDash = {
     state: function () {
