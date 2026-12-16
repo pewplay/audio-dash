@@ -10,10 +10,10 @@ Hold to make your ship rise and let go to let it fall. Stay inside the gap betwe
 
 | Input | Action |
 |---|---|
-| Tap or hold (touch) | Rise; release to fall |
+| Hold anywhere (touch) | Rise; release to fall |
 | Space, W, Arrow Up or mouse button (hold) | Rise; release to fall |
 | Esc or P | Pause or resume |
-| On-screen buttons | Pause and mute the music |
+| On-screen buttons | Fullscreen (red, top-right), pause and mute the music |
 
 ## Run it locally
 

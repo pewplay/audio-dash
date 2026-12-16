@@ -6,7 +6,7 @@
   "howToPlay": "Hold to make your ship rise and let go to let it fall. Stay inside the gap between the top and bottom waveform bars until the song ends. Touching a bar ends the run, and your survival time is saved as your best for that track.",
   "controls": [
     {
-      "input": "Tap or hold (touch)",
+      "input": "Hold anywhere (touch)",
       "action": "Rise; release to fall"
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "input": "On-screen buttons",
-      "action": "Pause and mute the music"
+      "action": "Fullscreen (red, top-right), pause and mute the music"
     }
   ],
   "tips": [
@@ -35,7 +35,7 @@
     },
     {
       "question": "Can I play Audio Dash on my phone or tablet?",
-      "answer": "Yes, hold the big on-screen button (or anywhere on the tunnel) to rise and release to fall. It works in both orientations."
+      "answer": "Yes, hold anywhere on the screen to rise and release to fall — there is no button to aim for. It works in both orientations, and the red button top-right goes fullscreen where the browser allows it."
     },
     {
       "question": "Can I play with my own music?",
