@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Audio Dash",
-  "description": "Ride the waveform of a song through a glowing tunnel, holding to rise and letting go to fall, in this free rhythm arcade game.",
+  "seoTitle": "Audio Dash: Free Rhythm Music Game Online",
+  "description": "Audio Dash is a free browser rhythm game: hold to rise and release to fall as you fly through the waveform of a song or your own audio file.",
   "about": "Audio Dash turns music into a level. The waveform scrolls past as a tunnel of bars, and you steer a tiny ship through the gap between them for as long as the song plays. Loud beats squeeze the tunnel, bright passages pull it upwards, and the gap slowly narrows as the track builds towards its end.\n\nThere is only one control, which makes it instantly readable and very hard to put down: hold to climb, release to drop, and learn the rhythm of the track to survive. Three original PewPlay songs are composed and played from code in your browser — the gentle First Light, the busier Metro Rain and the fast Solar Sprint — each with its own best time and a choice of tunnel width.\n\nYou can also pick any audio file from your own device and fly through its waveform instead. The file is analysed locally and never leaves your device, and your best time is saved for that song.",
-  "howToPlay": "Hold to make your ship rise and let go to let it fall. Stay inside the gap between the top and bottom waveform bars until the song ends. Touching a bar ends the run, and your survival time is saved as your best for that track.",
+  "howToPlay": "In Audio Dash your goal is to fly a tiny ship through a music waveform until the song ends. Hold the screen, Space, W, the Up arrow or the mouse button to rise, and let go to fall. Stay inside the gap between the top and bottom bars. Loud beats squeeze the tunnel, bright passages pull it upwards, and the gap slowly narrows as the track builds towards its end.\n\nTouching a bar ends the run, and your survival time is saved as your record for that track. You win by lasting the whole song. Choose one of three built-in tracks, First Light, Metro Rain or Solar Sprint, and pick a tunnel width. You can also load an audio file from your device and fly through its waveform, with a separate saved time.",
   "controls": [
     {
       "input": "Hold anywhere (touch)",
@@ -30,12 +31,16 @@
   ],
   "faq": [
     {
+      "question": "How do you play Audio Dash?",
+      "answer": "Hold to make the ship climb and release to let it drop. Steer through the gap in the waveform without touching any bar, and try to survive until the song finishes."
+    },
+    {
       "question": "Is Audio Dash free to play?",
       "answer": "Yes, Audio Dash is completely free and runs in your browser with no download or sign-up."
     },
     {
       "question": "Can I play Audio Dash on my phone or tablet?",
-      "answer": "Yes, hold anywhere on the screen to rise and release to fall — there is no button to aim for. It works in both orientations, and the red button top-right goes fullscreen where the browser allows it."
+      "answer": "Yes, hold anywhere on the screen to rise and release to fall — there is no button to aim for. It works in both orientations."
     },
     {
       "question": "Can I play with my own music?",
